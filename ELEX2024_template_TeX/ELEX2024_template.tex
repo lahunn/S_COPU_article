@@ -1,0 +1,399 @@
+%#!latex
+\documentclass[dvipdfmx,submit]{elex2024}%%submit option for submit
+
+\let\uline\underline
+
+\type{LETTER}
+
+\title{Instructions/template for preparing your ELEX manuscripts (As of April, 2024)}
+
+\author{Taro Denshi}{1}[elex@ieice.org]<1234567, 0000-0000-0000-0000>%%% 1324567 ieice membership,  0000-0000-0000-0000 orcid
+\author{Hanako Tsushin}{2}
+\author{Jiro Denshi}{1}
+
+\affiliate{1}{Dept. of Electrical Engineering, ELEX University, Minato-ku, Tokyo 105-0011, Japan}
+\affiliate{2}{IEICE Co., Atsugi, Kanagawa 243-0000, Japan}
+
+\vol{21}
+\no{1}
+
+
+
+\doi{10.1587/elex.XX.XXXXXXXX}
+\received{2024/10/10}
+\accepted{2024/10/10}
+\publicized{2024/12/31}
+\copyedited{2024/12/31}
+
+
+
+\setcounter{page}{1}
+
+\begin{document}
+
+\maketitle 
+
+\begin{abstract}
+Use this instruction file as a template for preparing your ELEX articles with Microsoft Word. It is essential to adhere to this template because your manuscripts are printed as submitted with minimal editing/formatting by publisher. Do not modify any formats or styles. Use latest Adobe Acrobat to attach movie pictures in your PDF version of manuscript. Visit \uline{\href{http://www.elex.ieice.org/}{http://www.elex.ieice.org/}} for the latest version of ELEX template.
+\end{abstract}
+
+\begin{keywords}
+ELEX, template, up to six words
+\end{keywords}
+
+\begin{classification}
+XYZ (choose one from Table II)
+\end{classification}
+
+
+\section{Introduction}
+
+This template provides formats and styles for ELEX manuscript. It is essential to adhere to this template because your manuscript will be published ``as is'' with minimal copy-editing by the publisher. Do not modify formats (font, font size, paper size, printing area, line space, etc.). Keep one copy of this template untouched for your reference and prepare your manuscript on another copy.
+
+
+\section{Software and article charge}
+
+Microsoft Word and LaTeX compatible files are officially acceptable for ELEX submission. This template file is designed for MS Word. LaTeX style files can be found elsewhere\,\cite{journal paper1}. Article charge depends on the number of printed pages and the electronic file format:
+\begin{enumerate}
+\item JPY 55,000 3 or fewer printed pages in Latex format
+\item JPY 66,000 3 or fewer printed pages in MS word format
+\item JPY 110,000 4 to 6 printed pages in Latex format
+\item JPY 132,000 4 to 6 printed pages in MS Word format
+\end{enumerate}
+A display item of a movie picture requires an extra cost of JPY 3,300 per movie file.
+If all authors are non-members, we request an additional JPY 20,000 for letters submitted from June 1st, 2021.
+
+
+
+
+
+
+\section{Manuscript length} 
+
+The number of pages is limited by 6. The first page contains paper title, author list, affiliation(s), 100-word-abstract, keywords, and references. Including multimedia files (movie graphics) in a final PDF file is possible, if any, by using attachment function of Adobe Acrobat.
+
+
+\section{Typographical style}
+
+
+Consult with Table~\ref{tab:style} on the detail typographical styles.
+
+
+\begin{table}[ht]
+\small
+\caption{Margin specifications} \label{tab:style}
+\centering
+\tabcolsep.9\tabcolsep
+\begin{tabular}{lcl}
+\hline
+Article title         & \quad & Times New Roman 17pt Bold \\
+\hline
+Author Name           & \quad & Times New Roman 10pt Bold \\
+\hline
+Author Affiliation    & \quad & Times New Roman 9pt \\
+\hline
+Author Address        & \quad & Times New Roman 9pt \\
+\hline
+Author Contact E-mail & \quad & Times New Roman 9pt Blue \\
+\hline
+Section Heading       & \quad & Times New Roman 8pt Blue \\
+(incl. ``Abstract'' and ``Keywords'') & & \\
+\hline
+Abstract Body         & \quad & Times New Roman 8pt \\
+\hline
+Reference Body        & \quad & Times New Roman 8pt \\
+\hline
+Section Title         & \quad & Times New Roman 10pt Bold \\
+\hline
+Text Body             & \quad & Times New Roman 10pt \\
+\hline
+Figure \& Table Label in Caption 
+                      & \quad & Times New Roman 8pt Bold \\
+\hline
+Figure \& Table Caption Body 
+                      & \quad & Times New Roman 8pt \\
+\hline
+Acknowledgement Body  & \quad & Times New Roman 10pt \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\subsection{Title}
+
+Title should start flush left. Only the first letter in the title is capitalized (this is true to section titles and figure captions) Avoid including abbreviations unless definitely needed.
+
+
+\subsection{Author name and affiliation}
+
+Author names should start flush left. Spell out both first and last names but initial middle name. Use one blank line between authors from different affiliations.
+
+
+\subsection{Abstract}
+
+The abstract should be complete sentence(s) that is limited to approximately 100 words. It should be a concise summary of the paper that clearly conveys the problem, the methods, and the conclusions to readers. It also should include appropriate keywords for the convenience of computer search. Do not include reference numbers.
+
+\subsection{Keywords}
+
+Maximum six (6) keywords are listed. Carefully choose appropriate keywords for your paper being correctly spotted by computerized search.
+
+
+\subsection{Classification}
+
+Category index in the classification is used by the Editors when directing your manuscript to corresponding Associate Editor. Furthermore it is displayed in ELEX website and in archives for readers' convenience. Choose most relevant category from Table~\ref{tab:classification}. The Editorial Committee may change the subject index that authors select, if the Editorial Committee judges that the authors' selection is not the best. Note that the index might be changed without notification.
+
+
+
+\begin{table}[t]
+\small
+\caption{ELEX category classification} \label{tab:classification}
+\centering
+\begin{tabular}{p{209pt}}
+\hline
+Integrated optoelectronics (lasers and optoelectronic devices, silicon photonics, planar lightwave circuits, polymer optical circuits, etc.) \\
+\hline
+Optical hardware (fiber optics, microwave photonics, optical interconnects, photonic signal processing, photonic integration and modules, optical sensing, etc.) \\
+\hline
+Electromagnetic theory \\
+\hline
+Microwave and millimeter wave devices, circuits, and hardware \\
+\hline
+THz devices, circuits and modules \\
+\hline
+Electron devices, circuits and modules (silicon, compound semiconductor, organic and novel materials) \\
+\hline
+Integrated circuits (memory, logic, analog, RF, sensor) \\
+\hline
+Power devices and circuits \\
+\hline
+Micro- or nano-electromechanical systems \\
+\hline
+Circuits and modules for storage \\
+\hline
+Superconducting electronics \\
+\hline
+Energy harvesting devices, circuits and modules \\
+\hline
+Circuits and modules for electronic displays \\
+\hline
+Circuits and modules for electronic instrumentation \\
+\hline
+Devices, circuits and hardware for IoT and biomedical applications \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\subsection{Main text and headings}
+
+Single column format is applied throughout the manuscript. The first line of the first paragraph of each section start flush left. Section headings are numbered consecutively in Arabic numbers. Subsection headings are numbered in Arabic numbers to the right of the decimal point (like this 4.5).
+
+\subsection{Equations}
+
+Equations are centered with the equation number (in Arabic) appearing at the right-hand margin, in parenthesis:
+\begin{equation}
+T_{\mbox{M}}^{\phi} = 2 \times \frac{G w t^3}{3 l} \phi \left( 1 - \frac{192}{\pi^5} {\frac{t}{w}} \tanh \frac{\pi w}{2 t} \right).
+\label{eq1}
+\end{equation}
+
+
+\noindent
+Long equations can be folded in several lines but avoid leading to misinterpretation. Equations are referenced in the main text as Eq. (\ref{eq1}).
+
+
+
+\subsection{References}
+
+References should appear on the last page of the paper in the orders in which they are referred in the main text. See the examples in this template for different styles for citing a journal paper, a proceeding paper, a paper in review, a whole book, a contributed chapter in a book, a thesis, a patent, and a website. It is authors' responsibility to provide correct information of references. Use a pair of square bracket to cite a reference like this \cite{journal paper1}. Multiple references can be cited like this \cite{journal paper1,journal paper2,journal paper3, proceeding paper1}. More detailed information is given about reference formats on the ELEX website in the Authors tab.
+
+
+\subsection{Acknowledgements}
+
+Acknowledgements, if any, can be placed at the end of the manuscript.
+
+
+\section{Display items (figures, tables, and movies)}
+
+You may include display items in a final PDF version of your manuscript but do not exceed 4 MB file size.
+
+\subsection{Figures}
+
+Figures should be placed in the document. Do not submit figures in separate files. Use LaTeX environment ``figure'' (\verb+\begin{figure}+--\verb+\end{figure}+) to place frames for figures. Place your figure as close to as the main text where it is referred. Figure position in published paper may differ from that in your original file, when publisher adjusts the final format. Figures are numbered in Arabic numerals. Figures are referred as Fig.~\ref{fig:scanner} even at the beginning of a sentence. Figure captions are placed under corresponding figures.
+
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width=8cm]{lens_scanner}
+\end{center}
+\caption{Include all graphics in the manuscript file. Do not submit figures in
+separate files.}
+\label{fig:scanner}
+\end{figure}
+
+
+
+\subsection{Tables}
+
+Tables are placed in the document in the same manner as figures. Tables are referred in Roman numbers such as Table~\ref{tab:style}, without abbreviating to Table~\ref{tab:style}. Table captions are placed above the corresponding tables.
+
+
+
+\subsection{Movie files}
+
+It is one of the ELEX features that author could include movie files (mov or mpg) in their final PDF manuscript. Use file attachment tool of Adobe Acrobat (not Acrobat Reader):
+
+1. Select the file attachment tool \includegraphics[width=5mm]{pin}.
+
+2. Select the location where the movie file is placed (in the figure box).
+
+3. Select the movie file from a dialog box.
+
+4. In the comment properties, set the desired options, if needed.
+
+5. Click OK
+
+Movie files are represented by an Adobe Acrobat icon (like this:\includegraphics[width=8mm]{pin2}) and activated by clicking on it. To help readers, you need to place a snapshot of the movie file and place it as a figure. Notice readers that a movie file has been attached (see Fig.~\ref{fig:movie}).
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width=6cm]{snapshot}
+\end{center}
+\caption{Place a snapshot from the movie file to display for readers. Movie can be activated by clicking on the icon. Movie file attached.}
+\label{fig:movie}
+\end{figure}
+
+
+
+\section{ORCID (Open Researcher and Contributor ID)}
+Authors who would like to include their Open Researcher and Contributor ID (ORCID) in the published manuscript are required to upload a text file named "ORCID.txt" including the list of name and ORCID of each author in the following format:
+\\
+Name of author 1, ORCID of author 1\\
+Name of author 2, ORCID of author 2\\
+\ldots\\
+Note that ORCID will not be included in advanced publication articles.
+
+
+\section{Conclusion}
+
+To submit manuscript to ELEX, authors should visit an IEICE website 
+(\href{https://review.ieice.org/regist/regist_baseinfo_e.aspx}{https://review.ieice.org/regist/regist\_
+\linebreak
+baseinfo\_e.aspx}) 
+to complete a Manuscript Information Entry Form and to upload the following items: a PDF file for review; an electronic file of manuscript in either LaTeX or MS Word; original art work in separate electronic files. Art-file formats are restricted. Only the Encapsulated PostScript (EPS) format file is allowed for graphics. The Moving Picture Experts Group (MPEG) format file or MOV format file is acceptable for movies. Self-descriptive file names such as fig1.eps and fig2.mpg are preferred. Authors are also requested to select the subject index (code and field) best fitting manuscript from the candidates. The index is used by the IEICE Publishing Office when directing manuscript to corresponding Associate Editor. Furthermore it is displayed in ELEX website and in archives for readers' convenience. The Editorial Committee may change the subject index that authors select, if the Editorial Committee judges that the authors' selection is not the best.
+
+\section*{Acknowledgments}
+
+Your acknowledgements to co-workers and financial sponsors are placed here.
+
+A. Suggestion for authors preparing multi-color display items
+
+Color figures or movies can be included in ELEX manuscripts. Authors, however, should be reminded that some reviewers/readers might be colorblind. Authors are kindly advised to consider the following suggestions when preparing figures or movies:
+
+1. Avoid using a combination of red and green. Use magenta (purple) and green instead.
+
+2. Do not overuse colors in the graphs but consider using different hatchings, shapes, line types (solid, dotted or dashed) or symbols for different curves.
+
+3. Note that red color does not appear bright or vivid for colorblind people. Avoid using red characters or symbols for the purpose of highlighting.
+
+For further information, see this webpage: 
+
+\noindent
+http://jfly.iam.u-tokyo.ac.jp/color/index.html
+
+
+\begin{thebibliography}{99}% 9 or 99
+
+\bibitem{ELEX1} 
+ELEX strongly recommend authors to cite 30 or more references.
+
+\bibitem{ELEX2} 
+If reference has DOI, it should be included.
+
+\bibitem{ELEX3} 
+Please check following expressions.
+
+\bibitem{journal paper1} 
+J. A. Fredenburg and M. P. Flynn: ``A 90-MS/s 11-MHz-bandwidth 62-dB SNDR noise-shaping SAR ADC,'' IEEE J. Solid-State Circuits {\bf 47} (2012) 2898 (DOI: 10.1109/ISSCC.2012.6177094).
+
+\bibitem{journal paper2} 
+T. Numata, {\it et al.}: ``Circuit simulation model for ultimately-scaled ballistic nanowire MOSFETs,'' IEICE Electron. Express {\bf 10} (2013) 20120906 (DOI: 10.1587/elex.10.2012090).
+
+\bibitem{journal paper3} 
+M. Fujishima, {\it et al.}: ``Tehrahertz CMOS design for low-power and high-speed wireless communication,'' IEICE Trans. Electron {\bf E98-C} (2015) 1091 (DOI: 10.1587/transele.E98.C.1091).
+
+\bibitem{proceeding paper1}
+S. Luetkemeier, {\it et al.}: ``A 200mV 32b subthreshold processor with adaptive supply voltage control,'' ISSCC Dig. Tech. Papers (2012) 484 (DOI: 10.1109/ISSCC.2012.6177101).
+
+\bibitem{paper in review}
+A. Satoh and S. Suzuki: ``Future of electronics,'' submitted to IEICE Trans. Electron.
+
+\bibitem{book1}
+S. M. Sze: {\it Physics of Semiconductor Devices} (Wiley, New York, 1981) 2nd ed. 55.
+
+\bibitem{book2}
+D. Edwards: in {\it Handbook of Optical Constants of Solids}, ed. E. Palik (Academic Press, New York, 1985) 547-549.
+
+\bibitem{thesis}
+A. Smith: ``Design and implementation of Terahertz CMOS transmitters,'' Ph.D Dissertation, University of California, Los Angeles (2011).
+
+\bibitem{patent1}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{patent2}
+A. C. Smith: U.S. Patent 3390940 (1988).
+
+\bibitem{website}
+European Telecommunications Standards Institute: ETSI-TR-101 (2007) http://www.etsi.org.
+
+\bibitem{B15}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B16}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B17}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B18}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B19}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B20}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B21}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B22}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B23}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B24}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B25}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B26}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B27}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B28}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B29}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\bibitem{B30}
+Y. Takahashi and M. Nawa: Japan Patent 652696 (1971).
+
+\end{thebibliography}
+
+
+\end{document}
