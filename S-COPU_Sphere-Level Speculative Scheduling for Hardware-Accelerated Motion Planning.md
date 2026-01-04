@@ -1,5 +1,6 @@
 %#!latex
-\documentclass[submit]{elex2024}
+\documentclass[dvipdfmx,submit]{elex2024}%%submit option for submit
+
 % ================= 文档类型设置 =================
 \let\uline\underline
 
@@ -19,7 +20,7 @@
 %\SpecialSection{}% 同上，如果是特别板块
 %\theme{}        % 主题
 
-\title{S-COPU: Sphere-level speculative scheduling for hardware-accelerated motion planning}         % 【必填】论文标题
+\title{S-COPU: sphere-level speculative scheduling for hardware-accelerated motion planning}         % 【必填】论文标题
 
 
 
@@ -77,14 +78,14 @@ Motion planning is a fundamental capability for autonomous robots operating in d
 
 To ensure safety and enable efficient distance queries, modern motion planning frameworks (e.g., cuRobo~\cite{sundaralingam2023curobo}) increasingly adopt \textit{sphere-based modeling}, where complex robot links are approximated by \textbf{multi-sphere representations} rather than oriented bounding boxes (OBBs)~\cite{chang2010efficient,klosowski1998efficient}. While prior hardware accelerators like~\cite{murray2016robot} pioneered circuit-based collision checks, and more recent FPGA approaches addressed shortest path problems~\cite{esteves2024analysis}, they primarily focused on simple geometries or graph search phases. To further reduce the computational burden, \textit{prediction-based acceleration techniques have emerged, which exploit the spatial locality of obstacles to speculatively skip expensive geometric checks for likely-safe configurations~\cite{yu2021reducing,saha2024speculative,zhang2024hardware}.} The state-of-the-art collision predictor, COPU~\cite{shah2024collision}, utilizes a hardware unit that hashes the \textit{geometric center of a link} into a collision history table (CHT) to look up historical collision states, thereby filtering out redundant queries.
 
-% --- Figure 1: Mismatch Illustration ---
+% --- Figure 1: Mismatch Illustration --- 
 \begin{figure}[t]
     \centering
     % --- 子图 (a) Rotation Sensitivity ---
     \begin{minipage}{\linewidth} 
         \centering
         % 建议宽度稍微调大一点点，让文字更清楚
-        \includegraphics[width=0.85\linewidth]{figs/OBB_Sphere.png} 
+        \includegraphics[width=0.85\linewidth]{figs/OBB_Sphere} 
         \centerline{\footnotesize (a) Rotation Sensitivity (Orientation Aliasing)}
     \end{minipage}
     
@@ -93,7 +94,7 @@ To ensure safety and enable efficient distance queries, modern motion planning f
     % --- 子图 (b) Spatial Discrepancy ---
     \begin{minipage}{\linewidth}
         \centering
-        \includegraphics[width=0.75\linewidth]{figs/Granularity_Mismatch.png}
+        \includegraphics[width=0.75\linewidth]{figs/Granularity_Mismatch}
         \centerline{\footnotesize (b) Spatial Discrepancy}
     \end{minipage}
     
@@ -105,9 +106,9 @@ To ensure safety and enable efficient distance queries, modern motion planning f
 
 \end{figure}
 
-However, this link-based hashing inherently discards orientation information and introduces a critical \textbf{granularity mismatch} when applied to modern sphere-based models. As illustrated in Fig.~\ref{fig:mismatch}(a), center-based prediction suffers from \textbf{Orientation Aliasing}: distinct ``safe'' and ``colliding'' states map to the exact same hash index because the link center remains static during rotation. Furthermore, Fig.~\ref{fig:mismatch}(b) exposes the \textbf{Spatial Discrepancy} problem. Since constituent spheres within a single link exhibit divergent collision states, a link-level predictor inevitably flags safe spheres as \textbf{False Positives (FP)}, leading to redundant geometric computations. Moreover, it may fail to detect collisions if the link center is predicted as safe while a distal sphere is in collision, resulting in safety-critical \textbf{False Negatives (FN)}. S-COPU resolves this by correctly identifying \textbf{True Negatives (TN)} at the sphere level, enabling precise speculative scheduling of geometric queries.
+However, this link-based hashing inherently discards orientation information and introduces a critical \textit{granularity mismatch} when applied to modern sphere-based models. As illustrated in Fig.~\ref{fig:mismatch}(a), center-based prediction suffers from \textbf{Orientation Aliasing}: distinct ``safe'' and ``colliding'' states map to the exact same hash index because the link center remains static during rotation. Furthermore, Fig.~\ref{fig:mismatch}(b) exposes the \textbf{Spatial Discrepancy} problem. Since constituent spheres within a single link exhibit divergent collision states, a link-level predictor inevitably flags safe spheres as \textbf{False Positives (FP)}, leading to redundant geometric computations. Moreover, it may fail to detect collisions if the link center is predicted as safe while a distal sphere is in collision, resulting in safety-critical \textbf{False Negatives (FN)}. S-COPU resolves this by correctly identifying \textbf{True Negatives (TN)} at the sphere level, enabling precise speculative scheduling of geometric queries.
 
-In this letter, we propose \textbf{S-COPU}, a \textbf{Sphere-Level Speculative Scheduling} architecture to resolve this granularity mismatch. Unlike prior work that predicts collision at the coarse link level, our approach performs fine-grained prediction based on the exact spatial coordinates of individual spheres. We demonstrate that by aligning the prediction granularity with the detection granularity, we can significantly improve prediction recall and precision. Crucially, by leveraging the **spatial locality inherent in hashing**, our method accommodates the increased number of prediction points without expanding the on-chip memory size.
+In this letter, we propose \textbf{S-COPU}, a \textbf{Sphere-Level Speculative Scheduling} architecture to resolve this granularity mismatch. Unlike prior work that predicts collision at the coarse link level, our approach performs fine-grained prediction based on the exact spatial coordinates of individual spheres. We demonstrate that by aligning the prediction granularity with the detection granularity, we can significantly improve prediction recall and precision. Crucially, by leveraging the \textit{spatial locality inherent in hashing}, our method accommodates the increased number of prediction points without expanding the on-chip memory size.
 
 The main contributions of this work are summarized as follows:
 \begin{itemize}
@@ -117,17 +118,13 @@ The main contributions of this work are summarized as follows:
 \end{itemize}
 
 % ================= Proposed Method =================
-\section{Proposed Method}
+\section{Proposed method}
 \label{sec:method}
 
-\subsection{System Overview}
+\subsection{System overview}
 \label{subsec:overview}
 
-The baseline architecture, COPU~\cite{shah2024collision}, adopts a ``predict-then-generate'' pipeline to minimize computational overhead. As shown in Fig.~\ref{fig:flow}(a), the hardware first hashes the geometric center of a robot link to query the CHT. Only when a collision is predicted does the system generate the detailed bounding volumes for intersection testing. While effective for single-body links, it creates a critical blind spot for \textbf{sphere-based models} widely used in modern planners~\cite{sundaralingam2023curobo}. By discarding orientation information and failing to capture the spatial distribution of spheres (granularity mismatch), the baseline predictor suffers from low recall.
-
-To address this, we propose \textbf{S-COPU (sphere-based COPU)}, which restructures the pipeline into a ``generate-then-predict'' flow (Fig.~\ref{fig:flow}(b)). Unlike the baseline, S-COPU moves the \textit{Sphere Generation Unit} to the front. This inversion allows access to exact sphere coordinates \textit{before} scheduling, bypassing link-center orientation ambiguity. By aligning prediction granularity with detection, S-COPU enables speculative scheduling of individual spheres.
-
-% [在此处插入 Figure 2 代码]
+% [在此处插入 Figure 2 代码] 
 \begin{figure}[t]
     \centering
     % --- 子图 (a) Baseline Flow ---
@@ -135,7 +132,7 @@ To address this, we propose \textbf{S-COPU (sphere-based COPU)}, which restructu
         \centering
         % 请准备一张名为 flow_baseline.pdf 的图片
         % 内容：Link Conf -> [Center Hash] -> CHT -> [Check] --(unsafe)--> [Sphere Gen] -> CDU
-        \includegraphics[width=0.95\linewidth]{figs/flow_baseline.png}
+        \includegraphics[width=0.95\linewidth]{figs/flow_baseline}
         \centerline{\footnotesize (a) Baseline: Predict-then-Generate Flow}
     \end{minipage}
     
@@ -146,7 +143,7 @@ To address this, we propose \textbf{S-COPU (sphere-based COPU)}, which restructu
         \centering
         % 请准备一张名为 flow_proposed.pdf 的图片
         % 内容：Link Conf -> [Sphere Gen] -> Spheres -> [Parallel Hash] -> CHT -> [Check] --(unsafe)--> CDU
-        \includegraphics[width=0.95\linewidth]{figs/flow_proposed.png}
+        \includegraphics[width=0.95\linewidth]{figs/flow_proposed}
         \centerline{\footnotesize (b) S-COPU: Generate-then-Predict Flow}
     \end{minipage}
     
@@ -156,10 +153,12 @@ To address this, we propose \textbf{S-COPU (sphere-based COPU)}, which restructu
 
 \end{figure}
 
-\subsection{Sphere-Level Prediction Algorithm}
-\label{subsec:algorithm}
+The baseline architecture, COPU~\cite{shah2024collision}, adopts a ``predict-then-generate'' pipeline to minimize computational overhead. As shown in Fig.~\ref{fig:flow}(a), the hardware first hashes the geometric center of a robot link to query the CHT. Only when a collision is predicted does the system generate the detailed bounding volumes for intersection testing. While effective for single-body links, it creates a critical blind spot for \textbf{sphere-based models} widely used in modern planners~\cite{sundaralingam2023curobo}. By discarding orientation information and failing to capture the spatial distribution of spheres (granularity mismatch), the baseline predictor suffers from low recall.
 
-To resolve the granularity mismatch, we adopt a sphere-centric speculative strategy. The detailed execution flow is formally defined in \textbf{Algorithm~\ref{alg:scopu_flow}}.
+To address this, we propose \textbf{S-COPU (sphere-based COPU)}, which restructures the pipeline into a ``generate-then-predict'' flow (Fig.~\ref{fig:flow}(b)). Unlike the baseline, S-COPU moves the \textit{Sphere Generation Unit} to the front. This inversion allows access to exact sphere coordinates \textit{before} scheduling, bypassing link-center orientation ambiguity. By aligning prediction granularity with detection, S-COPU enables speculative scheduling of individual spheres.
+
+\subsection{Sphere-level prediction algorithm}
+\label{subsec:algorithm}
 
 % --- 伪代码插入开始 ---
 \begin{algorithm}[t]
@@ -201,18 +200,20 @@ To resolve the granularity mismatch, we adopt a sphere-centric speculative strat
 \end{algorithm}
 % --- 伪代码插入结束 ---
 
+To resolve the granularity mismatch, we adopt a sphere-centric speculative strategy. The detailed execution flow is formally defined in \textbf{Algorithm~\ref{alg:scopu_flow}}.
+
 \noindent \textbf{Algorithm Overview:}
 The workflow in Algorithm~\ref{alg:scopu_flow} inverts the conventional pipeline. Instead of relying on the link center, we first generate exact world-frame coordinates for all constituent spheres (Phase 1). In Phase 2, we adapt the coordinate hashing~\cite{shah2024collision} to the sphere level by using the \textbf{most significant bits (MSBs)} of each sphere's center. This mapping ensures that the prediction index directly reflects the spatial occupancy of the geometry, enabling the dispatcher to sort spheres into priority queues ($Q_{COLL}$/$Q_{NONCOLL}$) based on their individual collision risks (Phase 3).
 
 \noindent \textbf{Constant Memory Footprint:}
 Critically, tracking significantly more points ($N_{spheres} \gg N_{links}$) does not necessitate a larger CHT. The memory footprint is determined strictly by the \textbf{spatial address range} (defined by the workspace volume and discretization precision $\Delta$) and the entry bit-width, regardless of the number of query points. As confirmed in Section~\ref{sec:results}, S-COPU maintains high accuracy within the baseline's 4KB budget, leveraging the fixed address space to accommodate fine-grained queries without resource expansion.
 
-\subsection{Parallel Hardware Architecture}
+\subsection{Parallel hardware architecture}
 \label{subsec:arch}
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{figs/architecture.png}
+    \includegraphics[width=0.95\linewidth]{figs/architecture.eps}
     \caption{Hardware microarchitecture of S-COPU featuring upstream sphere generation and vectorized collision predictors.}
     \label{fig:arch}
 \end{figure}
@@ -225,13 +226,13 @@ In the baseline architecture, geometric primitives are generated lazily only aft
 \noindent \textbf{2) Vectorized Collision Predictors:}
 The transition from link-level to sphere-level prediction increases the query frequency by a factor of $K$ (spheres per link). To prevent the prediction stage from becoming a bottleneck, we parallelize the prediction logic. S-COPU deploys a bank of $P$ \textbf{Parallel Collision Predictors} ($P=4$ in our implementation, empirically matched to the sphere generation throughput). Each predictor operates independently to process the stream of sphere coordinates, executing the hashing and table lookup in parallel. Since these predictors rely exclusively on lightweight integer arithmetic (as discussed in Section~\ref{subsec:overhead}), this 4-way parallelization incurs negligible area overhead while ensuring that the prediction throughput matches the burst rate of the upstream generation units.
 
-% =========== sec 3 Theoretical Cost Analysis ============
-\section{Theoretical Cost Analysis}
+% =========== sec 3 Theoretical Cost Analysis ============ 
+\section{Theoretical cost analysis}
 \label{sec:theory}
 
 In this section, we formulate a mathematical model to quantify the expected computational cost of collision detection. This analysis aims to establish a theoretical upper bound for the efficiency gains achievable by speculative scheduling.
 
-\subsection{Problem Formulation \& Assumptions}
+\subsection{Problem formulation and assumptions}
 \label{subsec:formulation}
 
 We model the collision detection phase as a global search problem over the total set of $N$ geometric primitives (spheres), denoted as $\mathcal{S} = \{s_1, s_2, \dots, s_N\}$. For the 7-DOF KUKA LBR iiwa robot used in this work, the model comprises $N=22$ spheres distributed across 7 links. The geometric check phase follows an \textbf{Early Exit} policy: the process terminates immediately once the first colliding sphere is identified.
@@ -243,7 +244,7 @@ To make the derivation analytically tractable, we introduce the following statis
 \end{itemize}
 While real-world obstacles exhibit spatial correlation (violating Assumption 2), this idealized model provides a necessary baseline for evaluating algorithmic efficiency under maximum entropy conditions.
 
-\subsection{Expectation of Geometric Queries}
+\subsection{Expectation of geometric queries}
 \label{subsec:derivation}
 
 We define the cost $K$ as the number of geometric queries executed before termination.
@@ -262,22 +263,24 @@ By applying the Law of Total Expectation on the size of $\mathcal{Q}_{coll}$, we
 \end{equation}
 where $P_{rem} = \frac{(1-C)P}{1-CP/A}$ is the conditional collision probability for spheres in $\mathcal{Q}_{noncoll}$.
 
-\subsection{Model Validation}
+\subsection{Model validation}
 \label{subsec:validation}
-
-To verify Eq.~\ref{eq:pred}, we conducted Monte Carlo simulations ($10^4$ trials) under strict i.i.d. conditions. As shown in Fig.~\ref{fig:theory_val}, simulation results align strictly with the theoretical curve, with a maximum relative error \textbf{$<$1.5\%}. This confirms the mathematical rigor of our derivation within the defined scope.
 
 % --- 插入fig 4 验证图 ---
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.95\linewidth]{figs/analysis_simulation_vs_formula.png}
+    \includegraphics[width=0.95\linewidth]{figs/analysis_simulation_vs_formula}
     \caption{Validation of the theoretical model against Monte Carlo simulations. Subplots (a)--(d) show the impact of varying probability $P$, recall $C$, precision $A$, and sphere count $N$, respectively.}
     \label{fig:theory_val}
 \end{figure}
 % -------------------
 
+To verify Eq.~\ref{eq:pred}, we conducted Monte Carlo simulations ($10^4$ trials) under strict i.i.d. conditions. As shown in Fig.~\ref{fig:theory_val}, simulation results align strictly with the theoretical curve, with a maximum relative error \textbf{$<$1.5\%}. This confirms the mathematical rigor of our derivation within the defined scope.
+
+
+
 % =================sec 4 Experimental Results===================
-\section{Experimental Results}
+\section{Experimental results}
 \label{sec:results}
 
 \subsection{Methodology}
@@ -289,7 +292,7 @@ To verify Eq.~\ref{eq:pred}, we conducted Monte Carlo simulations ($10^4$ trials
 
 \noindent \textbf{Evaluation Platform:} We developed a custom cycle-accurate architectural simulator (CHT size constrained to 4KB).
 
-\subsection{Evaluation of Prediction Quality and Design Aspects}
+\subsection{Evaluation of prediction quality and design aspects}
 \label{subsec:pred_quality}
 
 We evaluate the prediction performance and design sensitivity of S-COPU compared to the link-level baseline across varying obstacle densities and prediction thresholds ($S$).
@@ -298,19 +301,19 @@ We evaluate the prediction performance and design sensitivity of S-COPU compared
     \centering
     \begin{minipage}{\linewidth}
         \centering
-        \includegraphics[width=0.95\linewidth]{figs/fig_precision_vs_S_multi_density.png}
+        \includegraphics[width=0.95\linewidth]{figs/fig_precision_vs_S_multi_density}
         \centerline{\footnotesize (a) Precision}
     \end{minipage}
     \vspace{0.2em}
     \begin{minipage}{\linewidth}
         \centering
-        \includegraphics[width=0.95\linewidth]{figs/fig_recall_vs_S_multi_density.png}
+        \includegraphics[width=0.95\linewidth]{figs/fig_recall_vs_S_multi_density}
         \centerline{\footnotesize (b) Recall}
     \end{minipage}
     \vspace{0.2em}
     \begin{minipage}{\linewidth}
         \centering
-        \includegraphics[width=0.95\linewidth]{figs/fig_computation_vs_S_multi_density.png}
+        \includegraphics[width=0.95\linewidth]{figs/fig_computation_vs_S_multi_density}
         \centerline{\footnotesize (c) Computation Cost}
     \end{minipage}
     \vspace{-0.5em}
@@ -327,7 +330,7 @@ To balance safety and efficiency, we select $S=1$ as the operating point. At $S=
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.95\linewidth]{figs/fig_fixed_S_U_dens6.png}
+    \includegraphics[width=0.95\linewidth]{figs/fig_fixed_S_U_dens6}
     \caption{Impact of update frequency ($U$) and threshold ($S$) on prediction performance (Recall, Cost, and Precision).}
     \label{fig:u_impact}
 \end{figure}
@@ -336,13 +339,34 @@ To balance safety and efficiency, we select $S=1$ as the operating point. At $S=
 We further investigate the impact of the CHT update frequency $U$ to optimize bandwidth usage. Fig.~\ref{fig:u_impact} illustrates the performance trade-offs for various $S$ and $U$ combinations.
 Ideally, we aim to minimize $U$ to save SRAM bandwidth. The results indicate that S-COPU is highly robust to reduced updates. When lowering the update frequency from $U=1/2$ (at $S=1$) to $U=1/8$ (at $S=4$), the Computational Cost remains stable. This validates that S-COPU can effectively operate in a bandwidth-constrained regime ($U=1/8$) without compromising safety or performance.
 
-\subsection{Acceleration for Motion Planning}
+\subsection{Acceleration for motion planning}
 \label{subsec:acceleration}
 
 Next, we assess the impact of these prediction gains on the overall motion planning pipeline, measuring the reduction in geometric queries and the final end-to-end latency in realistic scenarios.
 
+% --- Figure 6: Real-World Performance --- 
+\begin{figure}[t]
+    \centering
+    % (a) CDQ Counts
+    \begin{minipage}{\linewidth}
+        \centering
+        \includegraphics[width=0.9\linewidth]{figs/query_comparison}
+        \centerline{\footnotesize (a) CDQ Workload Reduction}
+    \end{minipage}
+    \vspace{0.2em}
+    % (b) End-to-End Cycles
+    \begin{minipage}{\linewidth}
+        \centering
+        \includegraphics[width=0.9\linewidth]{figs/cycle_comparison}
+        \centerline{\footnotesize (b) End-to-End Latency Cycles}
+    \end{minipage}
+    \vspace{-0.5em}
+    \caption{Motion planning acceleration results. (a) Reduction in collision detection queries (CDQs). (b) End-to-end latency comparison showing speedup.}
+    \label{fig:real_perf}
+\end{figure}
+
 \noindent \textbf{1) CDQ Workload Reduction:} 
-We measure Collision Detection Queries (CDQs) across five difficulty levels (G1--G5). As shown in Fig.~\ref{fig:real_perf}(a), in the most demanding scenario (G5), the link-level predictor requires 38.5\% of the baseline workload. S-COPU reduces this to 28.9\%. This \textbf{$\sim$25\%} reduction vs. COPU closes \textbf{66\%} of the gap toward the Oracle limit (24.0\%).
+We measure Collision Detection Queries (CDQs) across five difficulty levels (G1--G5). As shown in Fig.~\ref{fig:real_perf}(a), in the most demanding scenario (G5), the link-level predictor requires 38.5\% of the baseline workload. S-COPU reduces this to 28.9\%. This constitutes a \textbf{$\sim$25\%} reduction over COPU, effectively bridging \textbf{66\%} of the gap to the Oracle limit (24.0\%).
 
 \noindent \textbf{2) End-to-End Speedup:} 
 Fig.~\ref{fig:real_perf}(b) compares the total execution cycles, accounting for both prediction overhead and geometric check savings. S-COPU consistently achieves lower latency than the baseline. Notably, the performance advantage \textbf{widens} as the environment becomes more complex, increasing from \textbf{8.0\%} in sparse scenes (G1) to \textbf{14.9\%} in high-clutter scenarios (G5). 
@@ -351,33 +375,14 @@ This latency reduction corresponds to a net speedup of approximately \textbf{1.1
 \noindent \textbf{3) Resource Efficiency:} 
 Crucially, S-COPU achieves this performance gain without increasing the on-chip memory requirement (fixed at 4KB). This confirms that our spatial hashing scheme effectively compresses the increased number of sphere coordinates into the same storage footprint, making it a highly area-efficient solution.
 
-% --- Figure 6: Real-World Performance ---
-\begin{figure}[t]
-    \centering
-    % (a) CDQ Counts
-    \begin{minipage}{\linewidth}
-        \centering
-        \includegraphics[width=0.9\linewidth]{figs/query_comparison_sphere_link.png}
-        \centerline{\footnotesize (a) CDQ Workload Reduction}
-    \end{minipage}
-    \vspace{0.2em}
-    % (b) End-to-End Cycles
-    \begin{minipage}{\linewidth}
-        \centering
-        \includegraphics[width=0.9\linewidth]{figs/cycle_comparison_sphere_link.png}
-        \centerline{\footnotesize (b) End-to-End Latency Cycles}
-    \end{minipage}
-    \vspace{-0.5em}
-    \caption{Motion planning acceleration results. (a) Reduction in collision detection queries (CDQs). (b) End-to-end latency comparison showing speedup.}
-    \label{fig:real_perf}
-\end{figure}
 
-\subsection{Discrepancy Analysis}
+
+\subsection{Discrepancy analysis}
 \label{subsec:discrepancy}
 
-Comparing the algorithmic scaling in Section~\ref{subsec:pred_quality} with the system-level acceleration in Section~\ref{subsec:acceleration} reveals a distinct performance divergence. As observed in Section~\ref{subsec:pred_quality}, the sphere-based strategy reduces the computational cost to roughly a quarter of the link-based baseline (e.g., 15.3\% vs. 65.6\% at Density 9). However, the realized reduction in \textbf{actual planning workload} falls short of the theoretical upper bound derived in Section~\ref{sec:theory}. We attribute this discrepancy to three intrinsic characteristics of real-world planning that violate the ideal Bernoulli assumptions: \textbf{1) Sampling Bias in Boundary Regions:} Motion planners actively explore narrow passages near obstacle boundaries where spatial discretization leads to ambiguous hash mappings. \textbf{2) Cost Asymmetry of Safe Queries:} In safe trajectories, all potential collisions (including False Positives) must be verified, diluting the gain from prediction. \textbf{3) Spatial Correlation:} Rigid-body constraints cause false positives to appear in clusters rather than as isolated events, reducing the effective entropy of the query sequence.
+Comparing the algorithmic scaling in Section~\ref{subsec:pred_quality} with the system-level acceleration in Section~\ref{subsec:acceleration} reveals a distinct performance divergence. As observed in Section~\ref{subsec:pred_quality}, the sphere-based strategy reduces the computational cost to roughly a quarter of the link-based baseline (e.g., 15.3\% vs. 65.6\% at Density 9). However, the realized reduction in \textbf{actual planning workload} falls short of the theoretical upper bound derived in Section~\ref{sec:theory}. We attribute this discrepancy to three intrinsic characteristics of real-world planning that violate the ideal Bernoulli assumptions: \textit{1) Sampling Bias in Boundary Regions:} Motion planners actively explore narrow passages near obstacle boundaries where spatial discretization leads to ambiguous hash mappings. \textit{2) Cost Asymmetry of Safe Queries:} In safe trajectories, all potential collisions (including False Positives) must be verified, diluting the gain from prediction. \textit{3) Spatial Correlation:} Rigid-body constraints cause false positives to appear in clusters rather than as isolated events, reducing the effective entropy of the query sequence.
 
-\subsection{Hardware Overhead Analysis}
+\subsection{Hardware overhead analysis}
 \label{subsec:overhead}
 
 Although a full RTL implementation is outside the scope of this letter, we estimate overhead by projecting synthesis data from baseline implementations~\cite{shah2023energy,shah2024collision} (TSMC 45nm~\cite{stine2007freepdk,guthaus2016openram}).
@@ -397,7 +402,7 @@ Although S-COPU increases the active duty cycle of the prediction stage (process
 In this letter, we address the critical \textit{granularity mismatch} in existing hardware collision predictors. We demonstrate that while link-level prediction suits bounding boxes, it fails to capture the spatial nuances of multi-sphere models, leading to excessive false positives and safety-critical false negatives. 
 
 To bridge this gap, we proposed \textbf{S-COPU}, a sphere-level speculative scheduling architecture. By inverting the pipeline to a ``generate-then-predict'' flow and leveraging parallel spatial hashing, S-COPU aligns the prediction granularity with the underlying geometric representation. Our architectural simulation results show that S-COPU reduces the volume of expensive collision detection queries (CDQs) by approximately \textbf{25\%} and achieves a \textbf{14.9\%} reduction in end-to-end latency in high-clutter scenarios compared to the state-of-the-art link-level baseline. Furthermore, we demonstrated that by exploiting the spatial locality inherent in the hashing scheme, this fine-grained precision is achieved with only a marginal logic area overhead and \textit{zero} increase in on-chip memory requirements. This work establishes fine-grained speculation as a scalable pathway for enabling real-time, safe motion planning for complex next-generation robots.
-
+\newpage
 
 % 正文内容...
 
